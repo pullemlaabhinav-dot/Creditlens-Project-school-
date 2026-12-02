@@ -8,11 +8,11 @@ logger = logging.getLogger(__name__)
 
 
 def _prepare_db_url_and_args(raw_url: str):
-    """Strip unsupported pymysql query params (like ssl-mode) and enable TLS for cloud MySQL."""
+    """Strip unsupported pymysql query params and enable TLS for TiDB Cloud."""
     parsed = urlparse(raw_url)
     qs = parse_qs(parsed.query)
-    needs_ssl = "ssl-mode" in qs or "aivencloud.com" in (parsed.hostname or "")
-    qs.pop("ssl-mode", None)
+    needs_ssl = "ssl_verify_cert" in qs or "tidbcloud.com" in (parsed.hostname or "")
+    qs.pop("ssl_verify_cert", None)
     clean_query = urlencode(qs, doseq=True)
     clean_url = urlunparse(parsed._replace(query=clean_query))
     connect_args = {"ssl": {"check_hostname": False}} if needs_ssl else {}
