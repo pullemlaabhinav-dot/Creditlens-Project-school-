@@ -8,13 +8,14 @@ logger = logging.getLogger(__name__)
 
 
 def _prepare_db_url_and_args(raw_url: str):
-    """Strip unsupported pymysql query params and enable TLS for TiDB Cloud."""
+    """Ensure pymysql driver, strip unsupported query params, and enable TLS for TiDB Cloud."""
     parsed = urlparse(raw_url)
+    scheme = "mysql+pymysql" if parsed.scheme == "mysql" else parsed.scheme
     qs = parse_qs(parsed.query)
     needs_ssl = "ssl_verify_cert" in qs or "tidbcloud.com" in (parsed.hostname or "")
     qs.pop("ssl_verify_cert", None)
     clean_query = urlencode(qs, doseq=True)
-    clean_url = urlunparse(parsed._replace(query=clean_query))
+    clean_url = urlunparse(parsed._replace(scheme=scheme, query=clean_query))
     connect_args = {"ssl": {"check_hostname": False}} if needs_ssl else {}
     return clean_url, connect_args
 
