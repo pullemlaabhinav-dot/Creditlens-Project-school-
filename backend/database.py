@@ -1,3 +1,4 @@
+from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from config import settings
@@ -5,8 +6,24 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
+def _prepare_db_url_and_args(raw_url: str):
+    """Strip unsupported pymysql query params (like ssl-mode) and enable TLS for cloud MySQL."""
+    parsed = urlparse(raw_url)
+    qs = parse_qs(parsed.query)
+    needs_ssl = "ssl-mode" in qs or "aivencloud.com" in (parsed.hostname or "")
+    qs.pop("ssl-mode", None)
+    clean_query = urlencode(qs, doseq=True)
+    clean_url = urlunparse(parsed._replace(query=clean_query))
+    connect_args = {"ssl": {"check_hostname": False}} if needs_ssl else {}
+    return clean_url, connect_args
+
+
+_db_url, _connect_args = _prepare_db_url_and_args(settings.DATABASE_URL)
+
 engine = create_engine(
-    settings.DATABASE_URL,
+    _db_url,
+    connect_args=_connect_args,
     pool_pre_ping=True,
     pool_recycle=300,
     pool_size=10,
