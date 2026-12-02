@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Customers — CreditLens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <link rel="stylesheet" href="css/responsive.css"/>
+</head>
+<body>
+<div id="toast-container"></div>
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🔍</div>
+      <div>
+        <div class="sidebar-logo-text">CreditLens</div>
+        <div class="sidebar-logo-sub">Credit Risk Analytics</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Analytics</div>
+      <a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="customers.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Customers</a>
+      <a href="prediction.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Predict Risk</a>
+      <a href="history.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>Prediction History</a>
+      <div class="nav-section-label" style="margin-top:8px;">Models</div>
+      <a href="cost-analysis.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Cost Analysis</a>
+      <a href="models.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Model Comparison</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar user-initials">U</div>
+        <div>
+          <div class="sidebar-user-name user-name-display">User</div>
+          <div class="sidebar-user-email user-email-display">user@example.com</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebar-toggle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <div>
+          <div class="topbar-title">Customers</div>
+          <div class="topbar-breadcrumb">CreditLens / Customers</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="icon-btn" title="Notifications"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div class="user-menu" id="user-menu">
+          <div class="user-menu-avatar user-initials">U</div>
+          <span class="user-menu-name user-name-display">User</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          <div class="user-dropdown" id="user-dropdown" style="display:none;">
+            <a href="#">👤 My Profile</a>
+            <div class="divider"></div>
+            <button class="logout-btn">🚪 Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="section-header">
+        <div>
+          <div class="page-title">Customer Management</div>
+          <div class="page-subtitle">Manage credit applicants — <span id="customer-count">—</span> total</div>
+        </div>
+        <div class="flex gap-2" style="flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="exportCustomers()">📥 Export CSV</button>
+          <button class="btn btn-primary" id="add-customer-btn">➕ Add Customer</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:16px 20px;margin-bottom:16px;">
+        <div class="flex gap-3" style="flex-wrap:wrap;align-items:center;">
+          <div class="search-bar" style="flex:1;min-width:200px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" placeholder="Search by customer ID..." id="customer-search"/>
+          </div>
+          <select class="filter-select" id="risk-filter">
+            <option value="">All Risk Levels</option>
+            <option value="LOW">Low Risk</option>
+            <option value="MEDIUM">Medium Risk</option>
+            <option value="HIGH">High Risk</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortBy('customer_number')">Customer ID ↕</th>
+              <th onclick="sortBy('limit_balance')">Credit Limit ↕</th>
+              <th onclick="sortBy('age')">Age ↕</th>
+              <th>Gender</th>
+              <th>Education</th>
+              <th>Marriage</th>
+              <th>Avg Repayment</th>
+              <th>Risk Score</th>
+              <th>Risk Level</th>
+              <th>Predicted Default</th>
+              <th>Last Prediction</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="customer-tbody">
+            <!-- Loaded dynamically -->
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;" id="pagination"></div>
+    </main>
+  </div>
+</div>
+
+<!-- Customer Modal -->
+<div class="modal-overlay" id="customer-modal" style="display:none;">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Add Customer</div>
+      <button class="modal-close" onclick="closeModal('customer-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="customer-form" novalidate>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          <div class="form-group">
+            <label class="form-label">Credit Limit (₹) <span data-tooltip="Total credit limit balance">ⓘ</span></label>
+            <input id="f-limit" type="number" class="form-control" placeholder="e.g. 50000" required min="1000" max="1000000"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input id="f-age" type="number" class="form-control" placeholder="e.g. 35" required min="18" max="100"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select id="f-sex" class="form-control" required>
+              <option value="">Select gender</option>
+              <option value="1">Male</option>
+              <option value="2">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Education Level</label>
+            <select id="f-education" class="form-control" required>
+              <option value="">Select education</option>
+              <option value="1">Graduate School</option>
+              <option value="2">University</option>
+              <option value="3">High School</option>
+              <option value="4">Others</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Marital Status</label>
+            <select id="f-marriage" class="form-control" required>
+              <option value="">Select status</option>
+              <option value="1">Married</option>
+              <option value="2">Single</option>
+              <option value="3">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Avg Repayment Status <span data-tooltip="-2: No use, -1: Paid in full, 0: Min paid, 1: 1-month delay...">ⓘ</span></label>
+            <input id="f-repayment" type="number" class="form-control" placeholder="e.g. -0.5" step="0.01" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Avg Payment Amount (₹) <span data-tooltip="Average monthly payment amount">ⓘ</span></label>
+            <input id="f-payment" type="number" class="form-control" placeholder="e.g. 3500" step="0.01" required min="0"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Avg Bill Amount (₹) <span data-tooltip="Average monthly bill statement amount">ⓘ</span></label>
+            <input id="f-bill" type="number" class="form-control" placeholder="e.g. 12000" step="0.01" required min="0"/>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('customer-modal')">Cancel</button>
+      <button class="btn btn-primary" id="save-customer-btn" onclick="document.getElementById('customer-form').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))">Save Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Customer Details Modal -->
+<div class="modal-backdrop" id="view-customer-modal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <div class="modal-title" id="view-customer-title">Customer Details</div>
+      <button class="modal-close" onclick="closeModal('view-customer-modal')">&times;</button>
+    </div>
+    <div class="modal-body" id="view-customer-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('view-customer-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/customers.js"></script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CreditLens — Intelligent Credit Risk Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #1e3a5f; --accent: #3b82f6; --success: #22c55e;
+      --warning: #f59e0b; --danger: #ef4444; --text: #0f172a;
+      --text-secondary: #64748b; --border: #e2e8f0; --bg: #f8fafc;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:#fff; color:var(--text); line-height:1.6; }
+    a { text-decoration:none; color:inherit; }
+    .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 22px; border-radius:8px; font-size:0.9rem; font-weight:600; border:none; cursor:pointer; transition:all 0.2s; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-primary:hover { background:#142843; transform:translateY(-1px); box-shadow:0 4px 12px rgba(30,58,95,0.3); }
+    .btn-outline { background:transparent; border:2px solid var(--primary); color:var(--primary); }
+    .btn-outline:hover { background:var(--primary); color:#fff; }
+
+    /* Nav */
+    nav { position:fixed; top:0; width:100%; z-index:100; background:rgba(255,255,255,0.95); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+    .nav-inner { max-width:1200px; margin:0 auto; padding:0 24px; height:64px; display:flex; align-items:center; justify-content:space-between; }
+    .nav-logo { display:flex; align-items:center; gap:10px; }
+    .nav-logo-icon { width:36px; height:36px; background:var(--primary); border-radius:8px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.1rem; }
+    .nav-logo-text { font-size:1.1rem; font-weight:800; color:var(--primary); letter-spacing:-0.02em; }
+    .nav-links { display:flex; align-items:center; gap:28px; }
+    .nav-links a { font-size:0.9rem; font-weight:500; color:var(--text-secondary); transition:color 0.2s; }
+    .nav-links a:hover { color:var(--primary); }
+    .nav-actions { display:flex; gap:10px; }
+
+    /* Hero */
+    .hero { padding:140px 24px 100px; text-align:center; background:linear-gradient(160deg,#f8fafc 0%,#eff6ff 100%); position:relative; overflow:hidden; }
+    .hero::before { content:''; position:absolute; top:-200px; left:50%; transform:translateX(-50%); width:800px; height:800px; background:radial-gradient(circle,rgba(59,130,246,0.08) 0%,transparent 70%); pointer-events:none; }
+    .hero-eyebrow { display:inline-block; padding:5px 14px; border-radius:999px; background:#eff6ff; color:var(--accent); font-size:0.8125rem; font-weight:600; letter-spacing:0.04em; margin-bottom:20px; border:1px solid #bfdbfe; }
+    .hero-title { font-size:3.2rem; font-weight:800; line-height:1.15; letter-spacing:-0.03em; max-width:720px; margin:0 auto 20px; }
+    .hero-title span { background:linear-gradient(135deg,var(--primary),var(--accent)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .hero-subtitle { font-size:1.125rem; color:var(--text-secondary); max-width:580px; margin:0 auto 36px; }
+    .hero-actions { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+    .hero-stats { display:flex; gap:40px; justify-content:center; margin-top:60px; flex-wrap:wrap; }
+    .hero-stat { text-align:center; }
+    .hero-stat-val { font-size:2rem; font-weight:800; color:var(--primary); }
+    .hero-stat-lbl { font-size:0.8125rem; color:var(--text-secondary); }
+
+    /* Sections */
+    section { padding:80px 24px; max-width:1200px; margin:0 auto; }
+    .section-label { font-size:0.8rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+    .section-heading { font-size:2rem; font-weight:800; letter-spacing:-0.02em; margin-bottom:14px; }
+    .section-desc { color:var(--text-secondary); font-size:1rem; max-width:560px; }
+    .text-center { text-align:center; }
+    .text-center .section-desc { margin:0 auto; }
+
+    /* Features */
+    .features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:48px; }
+    .feature-card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:24px; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:box-shadow 0.2s,transform 0.2s; }
+    .feature-card:hover { box-shadow:0 8px 24px rgba(0,0,0,0.07); transform:translateY(-2px); }
+    .feature-icon { width:48px; height:48px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin-bottom:14px; }
+    .feature-card h3 { font-size:1rem; font-weight:700; margin-bottom:6px; }
+    .feature-card p { font-size:0.875rem; color:var(--text-secondary); }
+
+    /* Tech stack */
+    .tech-stack { background:var(--bg); padding:80px 24px; }
+    .tech-stack-inner { max-width:1200px; margin:0 auto; }
+    .tech-stack-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:40px; }
+    .tech-pill { background:#fff; border:1px solid var(--border); border-radius:10px; padding:16px 20px; display:flex; align-items:center; gap:12px; font-size:0.875rem; font-weight:500; box-shadow:0 1px 4px rgba(0,0,0,0.04); }
+    .tech-pill span:first-child { font-size:1.4rem; }
+
+    /* Footer */
+    footer { background:var(--primary); color:rgba(255,255,255,0.75); padding:48px 24px; }
+    .footer-inner { max-width:1200px; margin:0 auto; }
+    .footer-top { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:32px; padding-bottom:36px; border-bottom:1px solid rgba(255,255,255,0.12); }
+    .footer-logo { font-size:1.2rem; font-weight:800; color:#fff; margin-bottom:6px; }
+    .footer-desc { font-size:0.8125rem; max-width:280px; }
+    .footer-bottom { display:flex; justify-content:space-between; align-items:center; padding-top:24px; font-size:0.8125rem; flex-wrap:wrap; gap:12px; }
+    .footer-links { display:flex; gap:20px; }
+    .footer-links a { color:rgba(255,255,255,0.6); transition:color 0.2s; }
+    .footer-links a:hover { color:#fff; }
+    .badge-tech { display:inline-block; padding:2px 10px; border:1px solid rgba(255,255,255,0.2); border-radius:999px; font-size:0.7rem; color:rgba(255,255,255,0.6); margin:2px; }
+
+    @media (max-width:900px) {
+      .hero-title { font-size:2.2rem; }
+      .features-grid { grid-template-columns:1fr 1fr; }
+      .tech-stack-grid { grid-template-columns:1fr 1fr; }
+      .nav-links { display:none; }
+    }
+    @media (max-width:600px) {
+      .hero-title { font-size:1.75rem; }
+      .features-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">🔍</div>
+      <div>
+        <div class="nav-logo-text">CreditLens</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#features">Features</a>
+      <a href="#technology">Technology</a>
+      <a href="#about">About</a>
+    </div>
+    <div class="nav-actions">
+      <a href="dashboard.html" class="btn btn-primary" style="padding:8px 18px;font-size:0.875rem;">Open Dashboard</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-eyebrow">🏦 AI-Powered Credit Risk Intelligence</div>
+  <h1 class="hero-title">Predict Credit Risk.<br><span>Make Smarter Decisions.</span></h1>
+  <p class="hero-subtitle">Use machine learning and cost-sensitive analytics to identify credit risk, understand repayment patterns, and make data-driven financial decisions.</p>
+  <div class="hero-actions">
+    <a href="dashboard.html" class="btn btn-primary" style="font-size:1rem;padding:12px 28px;">Explore Dashboard</a>
+    <a href="prediction.html" class="btn btn-outline" style="font-size:1rem;padding:12px 28px;">Run Prediction →</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-val">9,000+</div><div class="hero-stat-lbl">Training Records</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">5</div><div class="hero-stat-lbl">ML Models Compared</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">75.6%</div><div class="hero-stat-lbl">ROC-AUC Score</div></div>
+    <div class="hero-stat"><div class="hero-stat-val">0.21</div><div class="hero-stat-lbl">Optimal Threshold</div></div>
+  </div>
+</div>
+
+<!-- Features -->
+<section id="features">
+  <div class="text-center" style="margin-bottom:0;">
+    <div class="section-label">Capabilities</div>
+    <div class="section-heading">Everything you need for credit risk analytics</div>
+    <div class="section-desc">A complete platform combining machine learning, cost optimization, and financial analytics.</div>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#eff6ff;">🤖</div>
+      <h3>AI-Powered Risk Prediction</h3>
+      <p>Random Forest classifier trained on UCI credit data with 75%+ ROC-AUC. Outputs probability scores and risk levels.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#fef3c7;">💰</div>
+      <h3>Cost-Sensitive Decision Analytics</h3>
+      <p>Configure custom cost matrices for false negatives and false positives. Find the threshold that minimizes total business cost.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#f0fdf4;">📊</div>
+      <h3>Multi-Model Comparison</h3>
+      <p>Compare Logistic Regression, Random Forest, Decision Tree, Gradient Boosting and XGBoost side-by-side.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#fdf4ff;">👤</div>
+      <h3>Customer Risk Profiles</h3>
+      <p>Manage complete customer records, run individual predictions, and track risk evolution over time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#fff1f2;">📈</div>
+      <h3>Real-Time Analytics Dashboard</h3>
+      <p>Live KPIs, prediction trends, risk distributions, and model performance charts powered by Chart.js.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#f0fdf4;">🔎</div>
+      <h3>Prediction Explainability</h3>
+      <p>Feature importance rankings and factor explanations so analysts understand why a customer is flagged as high risk.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Technology -->
+<div class="tech-stack" id="technology">
+  <div class="tech-stack-inner">
+    <div class="text-center">
+      <div class="section-label">Tech Stack</div>
+      <div class="section-heading">Built with industry-standard tools</div>
+    </div>
+    <div class="tech-stack-grid">
+      <div class="tech-pill"><span>🐍</span><span>Python + FastAPI</span></div>
+      <div class="tech-pill"><span>🧠</span><span>Scikit-Learn + XGBoost</span></div>
+      <div class="tech-pill"><span>🗄️</span><span>MySQL + SQLAlchemy</span></div>
+      <div class="tech-pill"><span>🌐</span><span>HTML5 + CSS3 + JS</span></div>
+      <div class="tech-pill"><span>📊</span><span>Chart.js</span></div>
+      <div class="tech-pill"><span>🔐</span><span>JWT Authentication</span></div>
+      <div class="tech-pill"><span>🐼</span><span>Pandas + NumPy</span></div>
+      <div class="tech-pill"><span>⚡</span><span>Uvicorn ASGI</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- About -->
+<section id="about">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;">
+    <div>
+      <div class="section-label">About the Project</div>
+      <div class="section-heading">Credit Default Risk Prediction with Cost-Sensitive Decisions</div>
+      <p style="color:var(--text-secondary);margin-bottom:16px;">
+        This project addresses a core challenge in financial risk management: predicting whether a credit-card customer will default on their next payment using machine learning.
+      </p>
+      <p style="color:var(--text-secondary);margin-bottom:24px;">
+        Beyond raw accuracy, it evaluates models through a cost-sensitive lens — recognizing that missing a default (false negative) is far more costly than a false alarm (false positive).
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <span class="badge-tech">UCI Credit Card Dataset</span>
+        <span class="badge-tech" style="color:#fff;border-color:rgba(255,255,255,0.3);">9,000 Records</span>
+        <span class="badge-tech" style="color:#fff;border-color:rgba(255,255,255,0.3);">8 Features</span>
+        <span class="badge-tech" style="color:#fff;border-color:rgba(255,255,255,0.3);">22% Default Rate</span>
+      </div>
+    </div>
+    <div style="background:var(--bg);border-radius:16px;padding:28px;border:1px solid var(--border);">
+      <div style="font-weight:700;margin-bottom:16px;">📋 Cost Matrix (Default)</div>
+      <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+        <thead><tr>
+          <th style="padding:8px;text-align:left;font-weight:600;color:var(--text-secondary);border-bottom:2px solid var(--border);">Actual \ Predicted</th>
+          <th style="padding:8px;text-align:center;border-bottom:2px solid var(--border);">No Default</th>
+          <th style="padding:8px;text-align:center;border-bottom:2px solid var(--border);">Default</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="padding:10px 8px;font-weight:500;">Non-Default</td><td style="text-align:center;color:var(--success);font-weight:700;">₹0</td><td style="text-align:center;color:var(--warning);font-weight:700;">₹100</td></tr>
+          <tr><td style="padding:10px 8px;font-weight:500;">Default</td><td style="text-align:center;color:var(--danger);font-weight:700;">₹500</td><td style="text-align:center;color:var(--success);font-weight:700;">₹0</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:12px;">Missing a default costs 5× more than a false alarm — making threshold optimization critical.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo">🔍 CreditLens</div>
+        <div class="footer-desc">Intelligent Credit Risk Analytics — predicting default risk with cost-sensitive machine learning.</div>
+      </div>
+      <div>
+        <div style="font-weight:600;color:#fff;margin-bottom:12px;">Navigation</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <a href="dashboard.html" style="color:rgba(255,255,255,0.6);">Dashboard</a>
+          <a href="prediction.html" style="color:rgba(255,255,255,0.6);">Predict Risk</a>
+          <a href="cost-analysis.html" style="color:rgba(255,255,255,0.6);">Cost Analysis</a>
+          <a href="models.html" style="color:rgba(255,255,255,0.6);">Model Comparison</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 CreditLens. Academic Project — UCI Credit Card Default Dataset.</span>
+      <div class="footer-links">
+        <a href="https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients" target="_blank">Dataset Source</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prediction History — CreditLens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <link rel="stylesheet" href="css/responsive.css"/>
+</head>
+<body>
+<div id="toast-container"></div>
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon">🔍</div><div><div class="sidebar-logo-text">CreditLens</div><div class="sidebar-logo-sub">Credit Risk Analytics</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Analytics</div>
+      <a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="customers.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Customers</a>
+      <a href="prediction.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Predict Risk</a>
+      <a href="history.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>Prediction History</a>
+      <div class="nav-section-label" style="margin-top:8px;">Models</div>
+      <a href="cost-analysis.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Cost Analysis</a>
+      <a href="models.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Model Comparison</a>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user"><div class="sidebar-avatar user-initials">U</div><div><div class="sidebar-user-name user-name-display">User</div><div class="sidebar-user-email user-email-display">user@example.com</div></div></div></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebar-toggle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <div><div class="topbar-title">Prediction History</div><div class="topbar-breadcrumb">CreditLens / History</div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="user-menu" id="user-menu"><div class="user-menu-avatar user-initials">U</div><span class="user-menu-name user-name-display">User</span>
+          <div class="user-dropdown" id="user-dropdown" style="display:none;"><a href="#">👤 My Profile</a><div class="divider"></div><button class="logout-btn">🚪 Sign Out</button></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="section-header">
+        <div>
+          <div class="page-title">Prediction History</div>
+          <div class="page-subtitle">All predictions made — <span id="history-count">—</span> total</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="exportHistory()">📥 Export CSV</button>
+      </div>
+
+      <!-- Filters -->
+      <div class="card" style="padding:14px 20px;margin-bottom:16px;">
+        <div class="flex gap-3" style="flex-wrap:wrap;align-items:center;">
+          <input type="text" class="form-control" id="history-search" placeholder="Search by ID, Customer ID, or Model..." style="max-width:260px;padding:7px 12px;font-size:0.8125rem;">
+          <select class="filter-select" id="risk-filter">
+            <option value="">All Risk Levels</option>
+            <option value="LOW">Low Risk</option>
+            <option value="MEDIUM">Medium Risk</option>
+            <option value="HIGH">High Risk</option>
+          </select>
+          <select class="filter-select" id="default-filter">
+            <option value="">All Outcomes</option>
+            <option value="1">Default</option>
+            <option value="0">No Default</option>
+          </select>
+          <span style="font-size:0.8125rem;color:var(--text-secondary);margin-left:auto;">Showing latest predictions first</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Customer</th>
+              <th>Date & Time</th>
+              <th>Default Probability</th>
+              <th>Risk Level</th>
+              <th>Outcome</th>
+              <th>Model</th>
+              <th>Threshold</th>
+              <th>Risk Score</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;" id="pagination"></div>
+    </main>
+  </div>
+</div>
+
+<!-- View Prediction Details Modal -->
+<div class="modal-backdrop" id="view-prediction-modal">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <div class="modal-title" id="view-pred-title">Prediction Details</div>
+      <button class="modal-close" onclick="closeModal('view-prediction-modal')">&times;</button>
+    </div>
+    <div class="modal-body" id="view-pred-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('view-prediction-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/history.js"></script>
+</body>
+</html>

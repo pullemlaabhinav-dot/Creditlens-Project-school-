@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Model Comparison — CreditLens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <link rel="stylesheet" href="css/responsive.css"/>
+</head>
+<body>
+<div id="toast-container"></div>
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon">🔍</div><div><div class="sidebar-logo-text">CreditLens</div><div class="sidebar-logo-sub">Credit Risk Analytics</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Analytics</div>
+      <a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="customers.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Customers</a>
+      <a href="prediction.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Predict Risk</a>
+      <a href="history.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>Prediction History</a>
+      <div class="nav-section-label" style="margin-top:8px;">Models</div>
+      <a href="cost-analysis.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Cost Analysis</a>
+      <a href="models.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Model Comparison</a>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user"><div class="sidebar-avatar user-initials">U</div><div><div class="sidebar-user-name user-name-display">User</div><div class="sidebar-user-email user-email-display">user@example.com</div></div></div></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebar-toggle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <div><div class="topbar-title">Model Comparison</div><div class="topbar-breadcrumb">CreditLens / Model Comparison</div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="user-menu" id="user-menu"><div class="user-menu-avatar user-initials">U</div><span class="user-menu-name user-name-display">User</span>
+          <div class="user-dropdown" id="user-dropdown" style="display:none;"><a href="#">👤 My Profile</a><div class="divider"></div><button class="logout-btn">🚪 Sign Out</button></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-header">
+        <div class="page-title">Multi-Model Comparison</div>
+        <div class="page-subtitle">Compare classifiers on accuracy, recall, AUC and business cost</div>
+      </div>
+
+      <!-- Best model banner -->
+      <div class="card" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-color:#86efac;margin-bottom:20px;">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <div style="font-size:2rem;">🏆</div>
+          <div>
+            <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#15803d;">Best Model (Lowest Business Cost)</div>
+            <div style="font-size:1.5rem;font-weight:800;color:#14532d;" id="best-model-name">Loading…</div>
+          </div>
+          <div style="margin-left:auto;text-align:right;">
+            <div style="font-size:0.8rem;font-weight:600;color:#15803d;">Min. Business Cost</div>
+            <div style="font-size:1.5rem;font-weight:800;color:#14532d;" id="best-model-cost">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metrics Table -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="section-title" style="margin-bottom:16px;">📊 Performance Metrics Table</div>
+        <div class="table-wrap">
+          <table class="model-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1 Score</th>
+                <th>ROC-AUC</th>
+                <th>PR-AUC</th>
+                <th>Business Cost</th>
+                <th>Train Time</th>
+              </tr>
+            </thead>
+            <tbody id="model-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+        <div class="chart-card">
+          <div class="chart-title">ROC-AUC Comparison</div>
+          <div class="chart-wrap" style="height:220px;"><canvas id="chart-roc"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">F1 Score Comparison</div>
+          <div class="chart-wrap" style="height:220px;"><canvas id="chart-f1"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Business Cost Comparison (₹)</div>
+          <div class="chart-subtitle">Lower is better — cost-sensitive optimal model selection</div>
+          <div class="chart-wrap" style="height:220px;"><canvas id="chart-cost-model"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Multi-Metric Radar</div>
+          <div class="chart-wrap" style="height:220px;"><canvas id="chart-radar"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Feature Importance -->
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px;">📌 Feature Importance (Best Model)</div>
+        <div class="section-subtitle" style="margin-bottom:20px;">Which features contribute most to the prediction</div>
+        <div id="feature-importance-bars" style="max-width:600px;">
+          <div class="skeleton" style="height:14px;width:100%;margin-bottom:12px;"></div>
+          <div class="skeleton" style="height:14px;width:85%;margin-bottom:12px;"></div>
+          <div class="skeleton" style="height:14px;width:70%;margin-bottom:12px;"></div>
+          <div class="skeleton" style="height:14px;width:60%;"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/models.js"></script>
+</body>
+</html>

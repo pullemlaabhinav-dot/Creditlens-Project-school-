@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cost Analysis — CreditLens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <link rel="stylesheet" href="css/responsive.css"/>
+</head>
+<body>
+<div id="toast-container"></div>
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo"><div class="sidebar-logo-icon">🔍</div><div><div class="sidebar-logo-text">CreditLens</div><div class="sidebar-logo-sub">Credit Risk Analytics</div></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Analytics</div>
+      <a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="customers.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Customers</a>
+      <a href="prediction.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Predict Risk</a>
+      <a href="history.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>Prediction History</a>
+      <div class="nav-section-label" style="margin-top:8px;">Models</div>
+      <a href="cost-analysis.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Cost Analysis</a>
+      <a href="models.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Model Comparison</a>
+    </nav>
+    <div class="sidebar-footer"><div class="sidebar-user"><div class="sidebar-avatar user-initials">U</div><div><div class="sidebar-user-name user-name-display">User</div><div class="sidebar-user-email user-email-display">user@example.com</div></div></div></div>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebar-toggle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <div><div class="topbar-title">Cost-Sensitive Analysis</div><div class="topbar-breadcrumb">CreditLens / Cost Analysis</div></div>
+      </div>
+      <div class="topbar-right">
+        <div class="user-menu" id="user-menu"><div class="user-menu-avatar user-initials">U</div><span class="user-menu-name user-name-display">User</span>
+          <div class="user-dropdown" id="user-dropdown" style="display:none;"><a href="#">👤 My Profile</a><div class="divider"></div><button class="logout-btn">🚪 Sign Out</button></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <div class="page-header">
+        <div class="page-title">Cost-Sensitive Decision Analysis</div>
+        <div class="page-subtitle">Configure the cost matrix and find the threshold that minimizes total business cost</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start;">
+        <!-- Left: Config -->
+        <div>
+          <!-- Explanation card -->
+          <div class="card" style="margin-bottom:16px;background:#fffbeb;border-color:#fde68a;">
+            <div style="font-weight:700;margin-bottom:12px;color:#b45309;">📋 Cost Matrix Explained</div>
+            <table style="width:100%;font-size:0.8125rem;border-collapse:collapse;">
+              <thead><tr>
+                <th style="text-align:left;padding:6px;color:var(--text-secondary);border-bottom:1px solid var(--border);">Actual \ Predicted</th>
+                <th style="text-align:center;padding:6px;border-bottom:1px solid var(--border);">No Default</th>
+                <th style="text-align:center;padding:6px;border-bottom:1px solid var(--border);">Default</th>
+              </tr></thead>
+              <tbody>
+                <tr><td style="padding:8px 6px;font-weight:600;">Non-Default (TN / FP)</td><td style="text-align:center;color:var(--success);font-weight:700;">TN: ₹0</td><td style="text-align:center;color:var(--warning);font-weight:700;">FP: cost ↓</td></tr>
+                <tr><td style="padding:8px 6px;font-weight:600;">Default (FN / TP)</td><td style="text-align:center;color:var(--danger);font-weight:700;">FN: cost ↑↑</td><td style="text-align:center;color:var(--success);font-weight:700;">TP: ₹0</td></tr>
+              </tbody>
+            </table>
+            <div style="margin-top:10px;font-size:0.75rem;color:#b45309;">
+              <strong>FN (False Negative)</strong> = Missed default → highest business cost<br/>
+              <strong>FP (False Positive)</strong> = False alarm on good customer → opportunity cost
+            </div>
+          </div>
+
+          <!-- Cost form -->
+          <div class="card">
+            <div class="section-title" style="margin-bottom:16px;">⚙️ Configure Cost Matrix</div>
+            <form id="cost-form" novalidate>
+              <div class="form-group">
+                <label class="form-label">🔴 False Negative Cost (₹) <span data-tooltip="Cost of missing an actual default — the most expensive error">ⓘ</span></label>
+                <input id="c-fn" type="number" class="form-control" value="500" step="10" min="0" required/>
+                <div class="form-hint">Missed default: lost principal + fees</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">🟡 False Positive Cost (₹) <span data-tooltip="Cost of incorrectly flagging a good customer as high risk">ⓘ</span></label>
+                <input id="c-fp" type="number" class="form-control" value="100" step="10" min="0" required/>
+                <div class="form-hint">False alarm: lost business from declined applicant</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">🟢 True Positive Cost (₹)</label>
+                <input id="c-tp" type="number" class="form-control" value="0" step="10" min="0"/>
+                <div class="form-hint">Correctly identifying a defaulter (usually 0)</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">🟢 True Negative Cost (₹)</label>
+                <input id="c-tn" type="number" class="form-control" value="0" step="10" min="0"/>
+                <div class="form-hint">Correctly approving a good customer (usually 0)</div>
+              </div>
+              <button type="submit" class="btn btn-primary w-full" id="run-analysis-btn" style="justify-content:center;">📊 Run Analysis</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right: Results -->
+        <div id="results-section" style="display:none;">
+          <!-- Optimal threshold highlight -->
+          <div class="card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border-color:#93c5fd;margin-bottom:20px;">
+            <div style="font-size:0.875rem;font-weight:700;color:var(--accent);margin-bottom:12px;">⭐ OPTIMAL THRESHOLD FOUND</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center;">
+              <div>
+                <div style="font-size:2rem;font-weight:800;color:var(--accent);" id="opt-threshold">—</div>
+                <div style="font-size:0.75rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;">Optimal Threshold</div>
+              </div>
+              <div>
+                <div style="font-size:2rem;font-weight:800;color:var(--danger);" id="opt-cost">—</div>
+                <div style="font-size:0.75rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;">Min. Business Cost</div>
+              </div>
+              <div>
+                <div style="font-size:2rem;font-weight:800;color:var(--success);" id="opt-recall">—</div>
+                <div style="font-size:0.75rem;color:var(--text-secondary);font-weight:600;text-transform:uppercase;">Recall (Sensitivity)</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center;margin-top:12px;">
+              <div class="metric-pill"><div class="value" id="opt-precision">—</div><div class="label">Precision</div></div>
+              <div class="metric-pill"><div class="value" id="opt-f1">—</div><div class="label">F1 Score</div></div>
+              <div class="metric-pill"><div class="value" id="opt-accuracy">—</div><div class="label">Accuracy</div></div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div style="display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:20px;">
+            <div class="chart-card">
+              <div class="chart-title">Threshold vs Total Business Cost</div>
+              <div class="chart-subtitle">Find the threshold minimizing total business cost</div>
+              <div class="chart-wrap" style="height:260px;"><canvas id="chart-cost"></canvas></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="chart-card">
+                <div class="chart-title">Recall & Precision vs Threshold</div>
+                <div class="chart-wrap" style="height:200px;"><canvas id="chart-recall"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">FNR & FPR vs Threshold</div>
+                <div class="chart-wrap" style="height:200px;"><canvas id="chart-fnfp"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Confusion Matrix at Optimal -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+            <div class="card">
+              <div class="section-title" style="margin-bottom:16px;">Confusion Matrix at Optimal Threshold</div>
+              <div class="cm-grid">
+                <div class="cm-cell tp">
+                  <div class="cm-value" id="cm-tp">—</div>
+                  <div class="cm-label">True Positive<br/>(Correct Default Detected)</div>
+                </div>
+                <div class="cm-cell fp">
+                  <div class="cm-value" id="cm-fp">—</div>
+                  <div class="cm-label">False Positive<br/>(False Alarm)</div>
+                </div>
+                <div class="cm-cell fn">
+                  <div class="cm-value" id="cm-fn">—</div>
+                  <div class="cm-label">False Negative<br/>(Missed Default)</div>
+                </div>
+                <div class="cm-cell tn">
+                  <div class="cm-value" id="cm-tn">—</div>
+                  <div class="cm-label">True Negative<br/>(Correct Non-Default)</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-title" style="margin-bottom:12px;">What These Mean</div>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:0.8125rem;">
+                <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--success);font-size:1.1rem;flex-shrink:0;">✅</span><div><strong>True Positive:</strong> Customer was going to default and we correctly predicted it. Avoided loss!</div></div>
+                <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--warning);font-size:1.1rem;flex-shrink:0;">⚠️</span><div><strong>False Positive:</strong> Good customer incorrectly flagged. Opportunity cost: ₹<span id="fp-cost-display">100</span>/case.</div></div>
+                <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--danger);font-size:1.1rem;flex-shrink:0;">❌</span><div><strong>False Negative:</strong> Defaulter missed! This is the most costly error. ₹<span id="fn-cost-display">500</span>/case.</div></div>
+                <div style="display:flex;gap:10px;align-items:flex-start;"><span style="color:var(--success);font-size:1.1rem;flex-shrink:0;">✅</span><div><strong>True Negative:</strong> Good customer approved correctly. No cost.</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full threshold table -->
+          <div class="card">
+            <div class="section-title" style="margin-bottom:16px;">📊 Full Threshold Analysis Table</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Threshold</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1</th>
+                    <th>Specificity</th>
+                    <th>TP/FP/FN/TN</th>
+                    <th>Total Cost</th>
+                    <th>Avg Cost / Customer</th>
+                  </tr>
+                </thead>
+                <tbody id="threshold-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div id="cost-empty-state" style="display:flex;align-items:center;justify-content:center;min-height:400px;color:var(--text-muted);text-align:center;flex-direction:column;gap:12px;">
+          <div style="font-size:4rem;">💰</div>
+          <h3 style="color:var(--text-secondary);">Configure & Run Analysis</h3>
+          <p style="font-size:0.875rem;">Set your cost matrix values on the left and click "Run Analysis" to find the optimal decision threshold.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+  document.getElementById('cost-form').addEventListener('submit', () => {
+    document.getElementById('cost-empty-state').style.display = 'none';
+    // Update cost labels
+    document.getElementById('fp-cost-display').textContent = document.getElementById('c-fp').value;
+    document.getElementById('fn-cost-display').textContent = document.getElementById('c-fn').value;
+  });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/cost-analysis.js"></script>
+</body>
+</html>
