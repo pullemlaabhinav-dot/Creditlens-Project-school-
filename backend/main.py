@@ -53,8 +53,10 @@ app.include_router(dataset_router)
 @app.on_event("startup")
 async def startup_event():
     logger.info("Starting CreditLens API...")
+    db_ok = False
     try:
         init_db()
+        db_ok = True
         logger.info("Database initialized.")
     except Exception as e:
         logger.error(f"Database init failed: {e}")
@@ -70,6 +72,14 @@ async def startup_event():
             logger.warning(f"Model pre-load failed: {e}")
     else:
         logger.warning(f"Model not found at {model_path}. Run training first.")
+
+    # Auto-seed sample customers/cost matrix on first boot if database is empty
+    if db_ok and os.path.exists(model_path):
+        try:
+            from seed_db import seed
+            seed()
+        except Exception as e:
+            logger.warning(f"Auto-seed skipped: {e}")
 
 
 @app.get("/api")
