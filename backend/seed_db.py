@@ -8,6 +8,7 @@ Run from creditlens/backend/:
     python seed_db.py
 """
 import os
+import sys
 import shutil
 import logging
 import pandas as pd
@@ -40,12 +41,17 @@ def ensure_dataset():
     return None
 
 
-def seed():
+def seed(reset: bool = False):
     init_db()
     csv_path = ensure_dataset()
 
     db = SessionLocal()
     try:
+        if reset:
+            db.query(Prediction).delete()
+            db.query(Customer).delete()
+            db.commit()
+            logger.info("Wiped existing customers and predictions.")
         # Ensure default cost matrix exists
         if not db.query(CostMatrix).first():
             db.add(CostMatrix(
@@ -58,13 +64,47 @@ def seed():
             db.commit()
             logger.info("Seeded default cost matrix.")
 
-        # Seed sample customers if empty
+        # Seed sample customers if empty:
+        # Target distribution (185 customers):
+        #   LOW (105): 90 non-default (prob < 0.21) + 15 default (0.21 <= prob < 0.35)
+        #   MEDIUM (45): 15 non-default (0.35 <= prob < 0.50, threshold 0.50) + 30 default (threshold 0.21)
+        #   HIGH (35): 35 default (prob >= 0.65)
         if db.query(Customer).count() == 0 and csv_path and os.path.exists(csv_path):
-            load_model(settings.MODEL_PATH)
-            df = pd.read_csv(csv_path).head(25)
+            pkg = load_model(settings.MODEL_PATH)
+            model = pkg["model"]
+            feature_names = pkg.get("feature_names", [
+                "LIMIT_BAL", "SEX", "EDUCATION", "MARRIAGE", "AGE",
+                "AVG_REPAYMENT_STATUS", "AVG_PAYMENT_AMOUNT", "AVG_BILL_AMOUNT"
+            ])
+            df = pd.read_csv(csv_path)
+            probs = model.predict_proba(df[feature_names])[:, 1]
+
+            low_nd, low_d, med_nd, med_d, high_d = [], [], [], [], []
+
+            for idx, prob in enumerate(probs):
+                row = df.iloc[idx]
+                if prob < 0.21 and len(low_nd) < 90:
+                    low_nd.append((row, 0.21))
+                elif 0.21 <= prob < 0.35 and len(low_d) < 15:
+                    low_d.append((row, 0.21))
+                elif 0.35 <= prob < 0.50 and len(med_nd) < 15:
+                    med_nd.append((row, 0.50))
+                elif 0.35 <= prob < 0.65 and len(med_d) < 30:
+                    med_d.append((row, 0.21))
+                elif prob >= 0.65 and len(high_d) < 35:
+                    high_d.append((row, 0.21))
+
+                if (
+                    len(low_nd) == 90 and len(low_d) == 15
+                    and len(med_nd) == 15 and len(med_d) == 30 and len(high_d) == 35
+                ):
+                    break
+
+            selected_rows = low_nd + low_d + med_nd + med_d + high_d
             now = datetime.now(timezone.utc).replace(tzinfo=None)
-            for idx, row in df.iterrows():
-                cust_num = f"CL-{10001 + idx}"
+            total_sel = len(selected_rows)
+
+            for idx, (row, th) in enumerate(selected_rows):
                 payload = {
                     "LIMIT_BAL": float(row["LIMIT_BAL"]),
                     "SEX": int(row["SEX"]),
@@ -75,8 +115,9 @@ def seed():
                     "AVG_PAYMENT_AMOUNT": float(row["AVG_PAYMENT_AMOUNT"]),
                     "AVG_BILL_AMOUNT": float(row["AVG_BILL_AMOUNT"]),
                 }
-                pred_res = predict_single(payload)
-                pred_dt = now - timedelta(days=(25 - idx))
+                pred_res = predict_single(payload, threshold=th)
+                cust_num = f"CL-{10001 + idx}"
+                pred_dt = now - timedelta(days=idx % 150)
 
                 cust = Customer(
                     customer_number=cust_num,
@@ -108,7 +149,10 @@ def seed():
                 ))
 
             db.commit()
-            logger.info("Seeded 25 sample customers and predictions from dataset.")
+            logger.info(
+                f"Seeded {total_sel} customers "
+                f"(LOW={len(low_nd)+len(low_d)}, MEDIUM={len(med_nd)+len(med_d)}, HIGH={len(high_d)})."
+            )
         else:
             logger.info("Customers already exist or dataset missing — skipping customer seed.")
     finally:
@@ -116,4 +160,4 @@ def seed():
 
 
 if __name__ == "__main__":
-    seed()
+    seed(reset="--reset" in sys.argv)
