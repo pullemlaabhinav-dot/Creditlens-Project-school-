@@ -6,7 +6,7 @@ let chartInstances = {};
 
 document.addEventListener("DOMContentLoaded", async () => {
   if (!requireAuth()) return;
-  await Promise.all([loadStats(), loadCharts(), loadRiskDistribution(), loadModelComparison(), loadCostThresholdChart()]);
+  await Promise.all([loadStats(), loadCharts(), loadRiskDistribution(), loadCostThresholdChart()]);
 });
 
 async function loadStats() {
@@ -46,15 +46,6 @@ async function loadRiskDistribution() {
     renderRiskDistribution(data);
   } catch (err) {
     console.error("Risk dist error:", err);
-  }
-}
-
-async function loadModelComparison() {
-  try {
-    const models = await api.get("/api/models/compare");
-    renderModelComparisonBar(models);
-  } catch (err) {
-    console.error("Model comparison error:", err);
   }
 }
 
@@ -139,31 +130,6 @@ function renderMonthlyTrend(monthly) {
       scales: {
         y: { beginAtZero: true, grid: { color: "#f1f5f9" }, ticks: { font: { size: 11 } } },
         x: { grid: { display: false }, ticks: { font: { size: 11 } } },
-      },
-    },
-  });
-}
-
-function renderModelComparisonBar(models) {
-  destroyChart("chart-model-compare");
-  const ctx = document.getElementById("chart-model-compare");
-  if (!ctx) return;
-  chartInstances["chart-model-compare"] = new Chart(ctx, {
-    type: "bar",
-    data: {
-      labels: models.map(m => m.model_name),
-      datasets: [
-        { label: "ROC-AUC",  data: models.map(m => m.roc_auc),  backgroundColor: "#3b82f6", borderRadius: 4 },
-        { label: "F1 Score", data: models.map(m => m.f1_score), backgroundColor: "#22c55e", borderRadius: 4 },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { position: "bottom", labels: { font: { size: 11 }, padding: 16 } } },
-      scales: {
-        y: { beginAtZero: true, max: 1, grid: { color: "#f1f5f9" }, ticks: { font: { size: 11 } } },
-        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
       },
     },
   });

@@ -13,7 +13,6 @@ from routes.auth import router as auth_router
 from routes.dashboard import router as dashboard_router
 from routes.customers import router as customers_router
 from routes.predictions import router as predictions_router
-from routes.analytics import router as analytics_router
 from routes.cost_analysis import router as cost_router
 from routes.dataset import router as dataset_router
 
@@ -45,7 +44,6 @@ app.include_router(auth_router)
 app.include_router(dashboard_router)
 app.include_router(customers_router)
 app.include_router(predictions_router)
-app.include_router(analytics_router)
 app.include_router(cost_router)
 app.include_router(dataset_router)
 
