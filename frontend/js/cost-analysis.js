@@ -8,7 +8,6 @@ let precisionChart = null;
 let analysisData = null;
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (!requireAuth()) return;
   loadDefaultCostMatrix();
   document.getElementById("cost-form").addEventListener("submit", runAnalysis);
 });

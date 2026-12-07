@@ -9,8 +9,6 @@ from sqlalchemy import or_
 from database import get_db
 from models.customer import Customer
 from schemas.schemas import CustomerCreate, CustomerUpdate, CustomerOut
-from routes.auth import get_current_user
-from models.user import User
 
 router = APIRouter(prefix="/api/customers", tags=["customers"])
 
@@ -28,7 +26,6 @@ def list_customers(
     sort_by: str = "created_at",
     sort_dir: str = "desc",
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     query = db.query(Customer)
 
@@ -65,7 +62,6 @@ def list_customers(
 def create_customer(
     payload: CustomerCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     customer = Customer(
         customer_number=gen_customer_number(),
@@ -81,7 +77,6 @@ def create_customer(
 def get_customer(
     customer_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     c = db.query(Customer).filter(Customer.id == customer_id).first()
     if not c:
@@ -94,7 +89,6 @@ def update_customer(
     customer_id: int,
     payload: CustomerUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     c = db.query(Customer).filter(Customer.id == customer_id).first()
     if not c:
@@ -110,7 +104,6 @@ def update_customer(
 def delete_customer(
     customer_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     c = db.query(Customer).filter(Customer.id == customer_id).first()
     if not c:

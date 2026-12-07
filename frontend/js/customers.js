@@ -16,7 +16,6 @@ const EDU_MAP  = { 1: "Graduate", 2: "University", 3: "High School", 4: "Other" 
 const MAR_MAP  = { 1: "Married", 2: "Single", 3: "Other" };
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (!requireAuth()) return;
   loadCustomers();
   initSearch();
   initFilters();

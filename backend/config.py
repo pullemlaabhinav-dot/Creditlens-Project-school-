@@ -29,8 +29,6 @@ def _resolve_project_path(path_str: str, fallback: Path) -> str:
 
 class Settings(BaseSettings):
     DATABASE_URL: str = "mysql+pymysql://root:password@localhost:3306/creditlens"
-    SECRET_KEY: str = "change_this_to_a_very_secure_random_secret_key_min_32_chars"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     MODEL_PATH: str = "backend/artifacts/model_package.joblib"
     DATASET_PATH: str = "dataset/credit_default_dataset.csv"
 

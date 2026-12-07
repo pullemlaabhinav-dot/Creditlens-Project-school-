@@ -7,8 +7,6 @@ import numpy as np
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
-from routes.auth import get_current_user
-from models.user import User
 from models.prediction import CostMatrix
 from schemas.schemas import CostMatrixInput
 from ml.evaluation import threshold_analysis, find_optimal_threshold
@@ -45,7 +43,7 @@ def _generate_synthetic_test_data():
 
 
 @router.get("/default")
-def get_default_cost_matrix(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_default_cost_matrix(db: Session = Depends(get_db)):
     cm = db.query(CostMatrix).order_by(CostMatrix.id.desc()).first()
     if cm:
         return {
@@ -68,7 +66,6 @@ def get_default_cost_matrix(db: Session = Depends(get_db), current_user: User = 
 def run_cost_analysis(
     payload: CostMatrixInput,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     test_data = _load_test_data()
     if test_data is None:
@@ -116,9 +113,8 @@ def run_cost_analysis(
 def get_optimal_threshold(
     payload: CostMatrixInput,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    result = run_cost_analysis(payload, db=db, current_user=current_user)
+    result = run_cost_analysis(payload, db=db)
     return {
         "optimal_threshold": result["optimal"]["threshold"],
         "minimum_cost": result["optimal"]["total_cost"],

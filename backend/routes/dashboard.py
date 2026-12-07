@@ -7,8 +7,6 @@ from sqlalchemy import func, extract
 from database import get_db
 from models.customer import Customer
 from models.prediction import Prediction
-from routes.auth import get_current_user
-from models.user import User
 from datetime import datetime, timedelta
 import logging
 
@@ -17,7 +15,7 @@ router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 
 
 @router.get("/stats")
-def get_stats(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_stats(db: Session = Depends(get_db)):
     total_customers = db.query(Customer).count()
     total_predictions = db.query(Prediction).count()
     high_risk = db.query(Customer).filter(Customer.risk_level == "HIGH").count()
@@ -43,7 +41,7 @@ def get_stats(db: Session = Depends(get_db), current_user: User = Depends(get_cu
 
 
 @router.get("/charts")
-def get_charts(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_charts(db: Session = Depends(get_db)):
     # Default vs Non-default from predictions
     defaults = db.query(Prediction).filter(Prediction.predicted_default == 1).count()
     non_defaults = db.query(Prediction).filter(Prediction.predicted_default == 0).count()
@@ -73,7 +71,7 @@ def get_charts(db: Session = Depends(get_db), current_user: User = Depends(get_c
 
 
 @router.get("/risk-distribution")
-def get_risk_distribution(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_risk_distribution(db: Session = Depends(get_db)):
     low = db.query(Customer).filter(Customer.risk_level == "LOW").count()
     medium = db.query(Customer).filter(Customer.risk_level == "MEDIUM").count()
     high = db.query(Customer).filter(Customer.risk_level == "HIGH").count()

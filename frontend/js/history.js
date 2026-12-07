@@ -9,7 +9,6 @@ let currentDefault = "";
 let allHistory = [];
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (!requireAuth()) return;
   loadHistory();
   document.getElementById("risk-filter")?.addEventListener("change", () => {
     currentRisk = document.getElementById("risk-filter").value;

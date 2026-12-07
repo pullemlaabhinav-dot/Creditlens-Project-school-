@@ -7,7 +7,7 @@ class Prediction(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     customer_id = Column(Integer, ForeignKey("customers.id"), nullable=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    user_id = Column(Integer, nullable=True)
     model_name = Column(String(100), nullable=False)
     probability = Column(Float, nullable=False)
     risk_score = Column(Float, nullable=False)

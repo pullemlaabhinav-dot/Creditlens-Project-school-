@@ -48,7 +48,7 @@ def get_db():
 
 
 def init_db():
-    from models import user, customer, prediction, metrics  # noqa: F401
+    from models import customer, prediction, metrics  # noqa: F401
     try:
         Base.metadata.create_all(bind=engine)
         logger.info("Database tables created successfully.")

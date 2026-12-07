@@ -5,8 +5,6 @@
 let gaugeChart = null;
 
 document.addEventListener("DOMContentLoaded", () => {
-  if (!requireAuth()) return;
-
   // Pre-fill customer_id from query string
   const params = new URLSearchParams(window.location.search);
   const cid = params.get("customer_id");

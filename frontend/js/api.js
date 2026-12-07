@@ -1,29 +1,14 @@
 /**
  * CreditLens - API Service (api.js)
- * Central fetch wrapper with auth, error handling, and toast integration.
+ * Central fetch wrapper with error handling and toast integration.
  */
 
 const API_BASE = window.location.port === "5500" ? "http://localhost:8000" : window.location.origin;
 
-// ---- Token management ----
-const Auth = {
-  getToken: () => localStorage.getItem("cl_token"),
-  setToken: (t) => localStorage.setItem("cl_token", t),
-  removeToken: () => localStorage.removeItem("cl_token"),
-  getUser: () => {
-    try { return JSON.parse(localStorage.getItem("cl_user") || "null"); } catch { return null; }
-  },
-  setUser: (u) => localStorage.setItem("cl_user", JSON.stringify(u)),
-  removeUser: () => localStorage.removeItem("cl_user"),
-  isLoggedIn: () => !!localStorage.getItem("cl_token"),
-};
-
 // ---- Core fetch wrapper ----
 async function apiRequest(endpoint, options = {}) {
-  const token = Auth.getToken();
   const headers = {
     "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
 
@@ -40,12 +25,6 @@ async function apiRequest(endpoint, options = {}) {
     });
   } catch (networkErr) {
     throw new Error("Cannot connect to server. Is the backend running on port 8000?");
-  }
-
-  if (response.status === 401) {
-    Auth.removeToken();
-    Auth.removeUser();
-    throw new Error("Unauthorized request.");
   }
 
   if (!response.ok) {
@@ -258,23 +237,10 @@ function initUserMenu() {
 
 // ---- Populate user info in sidebar/topbar ----
 function populateUserUI() {
-  const user = Auth.getUser() || { name: "Credit Analyst", email: "analyst@creditlens.local" };
+  const user = { name: "Credit Analyst", email: "analyst@creditlens.local" };
   document.querySelectorAll(".user-name-display").forEach(el => el.textContent = user.name);
   document.querySelectorAll(".user-email-display").forEach(el => el.textContent = user.email);
-  document.querySelectorAll(".user-initials").forEach(el => el.textContent = (user.name || "C")[0].toUpperCase());
-}
-
-// ---- Logout ----
-async function logout() {
-  try { await api.post("/api/auth/logout"); } catch {}
-  Auth.removeToken();
-  Auth.removeUser();
-  window.location.href = "index.html";
-}
-
-// ---- Auth guard disabled (open dashboard access) ----
-function requireAuth() {
-  return true;
+  document.querySelectorAll(".user-initials").forEach(el => el.textContent = "C");
 }
 
 // ---- On page load ----
@@ -283,9 +249,4 @@ document.addEventListener("DOMContentLoaded", () => {
   initSidebarToggle();
   initUserMenu();
   populateUserUI();
-
-  // Logout buttons
-  document.querySelectorAll(".logout-btn").forEach(btn => {
-    btn.addEventListener("click", () => logout());
-  });
 });

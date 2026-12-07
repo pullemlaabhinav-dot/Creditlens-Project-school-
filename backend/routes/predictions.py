@@ -8,8 +8,6 @@ from database import get_db
 from models.prediction import Prediction
 from models.customer import Customer
 from schemas.schemas import PredictionInput, PredictionOut
-from routes.auth import get_current_user
-from models.user import User
 from ml.predictor import predict_single
 from config import settings
 from datetime import datetime
@@ -23,7 +21,6 @@ router = APIRouter(prefix="/api", tags=["predictions"])
 def predict(
     payload: PredictionInput,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     try:
         result = predict_single(payload.model_dump(), threshold=payload.threshold, model_path=settings.MODEL_PATH)
@@ -36,7 +33,7 @@ def predict(
     # Save prediction to DB
     pred_record = Prediction(
         customer_id=payload.customer_id,
-        user_id=current_user.id,
+        user_id=None,
         model_name=result["model_name"],
         probability=result["probability"],
         risk_score=result["risk_score"],
@@ -68,7 +65,6 @@ def predict(
 def predict_batch(
     items: list[PredictionInput],
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     results = []
     for payload in items:
@@ -82,7 +78,7 @@ def predict_batch(
 
         pred_record = Prediction(
             customer_id=payload.customer_id,
-            user_id=current_user.id,
+            user_id=None,
             model_name=result["model_name"],
             probability=result["probability"],
             risk_score=result["risk_score"],
@@ -111,7 +107,6 @@ def list_predictions(
     risk_level: Optional[str] = None,
     predicted_default: Optional[int] = None,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     query = db.query(Prediction)
     if risk_level:
@@ -135,7 +130,6 @@ def list_predictions(
 def get_prediction(
     prediction_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
     p = db.query(Prediction).filter(Prediction.id == prediction_id).first()
     if not p:

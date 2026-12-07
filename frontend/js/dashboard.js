@@ -5,7 +5,6 @@
 let chartInstances = {};
 
 document.addEventListener("DOMContentLoaded", async () => {
-  if (!requireAuth()) return;
   await Promise.all([loadStats(), loadCharts(), loadRiskDistribution(), loadCostThresholdChart()]);
 });
 
